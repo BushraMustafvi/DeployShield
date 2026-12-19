@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-canary
+  namespace: deployshield
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payments-canary
+  template:
+    metadata:
+      labels:
+        app: payments-canary
+    spec:
+      containers:
+        - name: payments-canary
+          image: deployshield/payments:2.0.0
+          imagePullPolicy: Never
+          args: ["v2:app", "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 192Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-canary
+  namespace: deployshield
+spec:
+  selector:
+    app: payments-canary
+  ports:
+    - port: 8000
+      targetPort: 8000
+  type: ClusterIP
