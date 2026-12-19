@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: deployshield-gate
+  namespace: deployshield
+spec:
+  ports:
+    - name: http
+      port: 9110
+      targetPort: 9110
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: deployshield-gate-local
+  namespace: deployshield
+  labels:
+    kubernetes.io/service-name: deployshield-gate
+    endpointslice.kubernetes.io/managed-by: deployshield
+addressType: IPv4
+ports:
+  - name: http
+    protocol: TCP
+    port: 9110
+endpoints:
+  - addresses:
+      - "172.18.0.1"
+    conditions:
+      ready: true

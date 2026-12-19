@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: dependency-aware-validation
+  namespace: deployshield
+spec:
+  metrics:
+    - name: intelligent-business-decision
+      count: 1
+      failureLimit: 0
+      inconclusiveLimit: 0
+      successCondition: result == "PROMOTE"
+      failureCondition: result == "ROLLBACK"
+      provider:
+        web:
+          url: http://deployshield-gate.deployshield.svc.cluster.local:9110/evaluate
+          timeoutSeconds: 120
+          jsonPath: "{$.decision}"

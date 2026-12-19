@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-12-19T22:03:54.513800+00:00",
+  "environment": "Isolated local Docker containers",
+  "total_transactions": 90,
+  "results": [
+    {
+      "version": "1.0.0",
+      "samples": 30,
+      "health_success_rate": 100.0,
+      "http_success_rate": 100.0,
+      "business_success_rate": 100.0,
+      "average_probe_latency_ms": 11.44,
+      "infrastructure_decision": "PROMOTE",
+      "http_only_decision": "PROMOTE",
+      "business_aware_decision": "PROMOTE"
+    },
+    {
+      "version": "2.0.0",
+      "samples": 30,
+      "health_success_rate": 100.0,
+      "http_success_rate": 100.0,
+      "business_success_rate": 0.0,
+      "average_probe_latency_ms": 27.3,
+      "infrastructure_decision": "PROMOTE",
+      "http_only_decision": "PROMOTE",
+      "business_aware_decision": "REJECT"
+    },
+    {
+      "version": "3.0.0",
+      "samples": 30,
+      "health_success_rate": 100.0,
+      "http_success_rate": 100.0,
+      "business_success_rate": 100.0,
+      "average_probe_latency_ms": 12.05,
+      "infrastructure_decision": "PROMOTE",
+      "http_only_decision": "PROMOTE",
+      "business_aware_decision": "PROMOTE"
+    }
+  ]
+}

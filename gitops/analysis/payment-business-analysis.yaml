@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: payment-business-validation
+  namespace: deployshield
+spec:
+  metrics:
+    - name: payment-business-success
+      count: 3
+      interval: 10s
+      failureLimit: 0
+      successCondition: result == "success"
+      failureCondition: result != "success"
+      provider:
+        web:
+          url: http://payments-progressive-canary.deployshield.svc.cluster.local:8000/payments
+          method: POST
+          headers:
+            - key: Content-Type
+              value: application/json
+          body: |
+            {
+              "order_id": "synthetic-analysis-test",
+              "amount": "500"
+            }
+          jsonPath: "{$.payment_status}"

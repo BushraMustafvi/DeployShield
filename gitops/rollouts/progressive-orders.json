@@ -1,0 +1,290 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "orders-progressive-stable",
+        "namespace": "deployshield"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app": "orders-progressive-stable"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "orders-progressive-stable"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "args": [
+                  "main:app",
+                  "--host",
+                  "0.0.0.0",
+                  "--port",
+                  "8002"
+                ],
+                "env": [
+                  {
+                    "name": "PAYMENT_URL",
+                    "value": "http://payments-progressive-stable:8000"
+                  },
+                  {
+                    "name": "INVENTORY_URL",
+                    "value": "http://inventory:8001"
+                  },
+                  {
+                    "name": "OTEL_SERVICE_NAME",
+                    "value": "orders-progressive-stable"
+                  },
+                  {
+                    "name": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
+                    "value": "http://172.18.0.3:4318/v1/traces"
+                  }
+                ],
+                "image": "deployshield/orders:1.1.0",
+                "imagePullPolicy": "Never",
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8002,
+                    "scheme": "HTTP"
+                  },
+                  "initialDelaySeconds": 5,
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "name": "orders",
+                "ports": [
+                  {
+                    "containerPort": 8002,
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8002,
+                    "scheme": "HTTP"
+                  },
+                  "initialDelaySeconds": 2,
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "300m",
+                    "memory": "192Mi"
+                  },
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "runAsNonRoot": true,
+                  "runAsUser": 10001
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {},
+            "terminationGracePeriodSeconds": 30
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "orders-progressive-stable",
+        "namespace": "deployshield"
+      },
+      "spec": {
+        "selector": {
+          "app": "orders-progressive-stable"
+        },
+        "ports": [
+          {
+            "port": 8002,
+            "targetPort": 8002
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "orders-progressive-canary",
+        "namespace": "deployshield"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app": "orders-progressive-canary"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "orders-progressive-canary"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "args": [
+                  "main:app",
+                  "--host",
+                  "0.0.0.0",
+                  "--port",
+                  "8002"
+                ],
+                "env": [
+                  {
+                    "name": "PAYMENT_URL",
+                    "value": "http://payments-progressive-canary:8000"
+                  },
+                  {
+                    "name": "INVENTORY_URL",
+                    "value": "http://inventory:8001"
+                  },
+                  {
+                    "name": "OTEL_SERVICE_NAME",
+                    "value": "orders-progressive-canary"
+                  },
+                  {
+                    "name": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
+                    "value": "http://172.18.0.3:4318/v1/traces"
+                  }
+                ],
+                "image": "deployshield/orders:1.1.0",
+                "imagePullPolicy": "Never",
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8002,
+                    "scheme": "HTTP"
+                  },
+                  "initialDelaySeconds": 5,
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "name": "orders",
+                "ports": [
+                  {
+                    "containerPort": 8002,
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8002,
+                    "scheme": "HTTP"
+                  },
+                  "initialDelaySeconds": 2,
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "300m",
+                    "memory": "192Mi"
+                  },
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "runAsNonRoot": true,
+                  "runAsUser": 10001
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {},
+            "terminationGracePeriodSeconds": 30
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "orders-progressive-canary",
+        "namespace": "deployshield"
+      },
+      "spec": {
+        "selector": {
+          "app": "orders-progressive-canary"
+        },
+        "ports": [
+          {
+            "port": 8002,
+            "targetPort": 8002
+          }
+        ]
+      }
+    }
+  ]
+}
