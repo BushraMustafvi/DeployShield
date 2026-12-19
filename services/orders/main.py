@@ -100,3 +100,7 @@ def create_order(order: OrderRequest):
 
     except httpx.HTTPStatusError:
         raise HTTPException(502, "Dependency returned an error")
+
+
+from telemetry import setup_telemetry
+setup_telemetry(app, "orders")

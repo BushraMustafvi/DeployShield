@@ -50,3 +50,7 @@ def check_inventory(request: InventoryRequest):
         "available_stock": stock,
         "available": stock >= request.quantity
     }
+
+
+from telemetry import setup_telemetry
+setup_telemetry(app, "inventory")

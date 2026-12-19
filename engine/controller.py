@@ -2,7 +2,7 @@ import argparse
 import json
 import subprocess
 from pathlib import Path
-from decision import evaluate
+from intelligent_decision import intelligent_evaluate as evaluate
 
 NAMESPACE = "deployshield"
 CONTEXT = "kind-deployshield"
@@ -22,7 +22,7 @@ def rollback():
                 "spec": {
                     "containers": [{
                         "name": "payments-canary",
-                        "image": "deployshield/payments:1.0.0",
+                        "image": "deployshield/payments:1.1.0",
                         "args": [
                             "main:app",
                             "--host", "0.0.0.0",

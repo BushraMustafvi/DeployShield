@@ -15,6 +15,7 @@ ARG SERVICE
 
 COPY --chown=appuser:appgroup services/${SERVICE}/ /app/
 
+COPY services/common/telemetry.py /app/telemetry.py
 USER appuser
 
 EXPOSE 8000

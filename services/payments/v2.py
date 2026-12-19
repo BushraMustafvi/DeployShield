@@ -33,3 +33,7 @@ def process_payment(payment: PaymentRequest):
         "payment_status": "failed",
         "service_version": VERSION
     }
+
+
+from telemetry import setup_telemetry
+setup_telemetry(app, "payments")

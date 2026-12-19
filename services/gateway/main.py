@@ -43,3 +43,7 @@ def checkout(order: OrderRequest):
 
     except httpx.RequestError:
         raise HTTPException(503, "Order service unavailable")
+
+
+from telemetry import setup_telemetry
+setup_telemetry(app, "gateway")
