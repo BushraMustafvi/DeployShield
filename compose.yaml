@@ -1,0 +1,44 @@
+services:
+  payments:
+    build:
+      context: .
+      args:
+        SERVICE: payments
+    image: deployshield/payments:1.0.0
+    command: ["main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  inventory:
+    build:
+      context: .
+      args:
+        SERVICE: inventory
+    image: deployshield/inventory:1.0.0
+    command: ["main:app", "--host", "0.0.0.0", "--port", "8001"]
+
+  orders:
+    build:
+      context: .
+      args:
+        SERVICE: orders
+    image: deployshield/orders:1.0.0
+    command: ["main:app", "--host", "0.0.0.0", "--port", "8002"]
+    environment:
+      PAYMENT_URL: http://payments:8000
+      INVENTORY_URL: http://inventory:8001
+    depends_on:
+      - payments
+      - inventory
+
+  gateway:
+    build:
+      context: .
+      args:
+        SERVICE: gateway
+    image: deployshield/gateway:1.0.0
+    command: ["main:app", "--host", "0.0.0.0", "--port", "8003"]
+    environment:
+      ORDER_URL: http://orders:8002
+    ports:
+      - "127.0.0.1:8003:8003"
+    depends_on:
+      - orders
