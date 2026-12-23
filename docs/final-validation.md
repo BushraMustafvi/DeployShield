@@ -43,4 +43,6 @@ Reliability Platform.
 - Analysis API runs on the host VM.
 - Replica-based canary allocation, not precise traffic weighting.
 - Small synthetic samples, not production-scale validation.
-- GitHub Actions and Argo CD synchronization require verification.
+- Remote GitHub Actions CI was subsequently verified: 10/10 unit tests and all five jobs passed in [run #3](https://github.com/BushraMustafvi/DeployShield/actions/runs/51258122425).
+- Argo CD was subsequently observed Synced and Healthy in the local lab ([recorded screenshot](screenshots/05-argocd.webp)).
+- Published GHCR images are not automatically deployed to the local Kind cluster.
